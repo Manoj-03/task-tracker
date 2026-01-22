@@ -1,0 +1,21 @@
+Task:
+    - Build a CLI task tracker app in python
+Input:
+    - User interacts via CLI using input()
+    - Provide 3 options i.e Add task, list tasks and exit
+    - Task titile is provided by the user as text
+Data Model:
+    - Tasks are stored in memory only.
+    - Each task is a dictionary with title(string) and status(string), default status is open
+    - All the tasks are stored in a list
+Constraints:
+    - Language: python 3.11
+    - No external libraries, database
+    - Use functions for bussiness logic
+    - Follow readable naming conventions
+    - Keep input/output handling separate from logic
+Output:
+    - Generate a single file named main.python
+    - Display clear messages for user actions
+    - Show tasks in a numbered list with title and status
+    - Include how to run the program
