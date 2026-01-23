@@ -1,0 +1,22 @@
+Expected Behavior:
+    - When the user enters an invalid task number (non numeric), the program should not crash
+    - It show a friendly error message and return to the menu
+Actual Behavior:
+    - The program crashes when I enter letters instead of a number while to mark task as DONE
+Error/Traceback:
+    - ValueError: invalid literal for int() with base 10: 'abc'
+Relevant Code:
+    def update_task_status(tasks):
+    list_tasks(tasks)
+    index = int(input("Enter task number to mark as DONE: "))
+    tasks[index - 1]["status"] = "DONE"
+Context:
+    - Python version: 3.11
+    - Application type: Command Line Interface
+    - Tasks are stored as dictionaries inside a list
+Please Do the following:
+    - Identify the root cause of error
+    - Explain the error in simple terms
+    - Provide the minimal fix(avoid refactoring)
+    - Show where input validation should be added
+    - Suggest one improvement to prevent this bug in the future
