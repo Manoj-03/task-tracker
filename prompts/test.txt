@@ -1,0 +1,39 @@
+You are a senior python engineer writing unit tests
+Context:
+    - Language: Python 3.14
+    - Test Framework: pytest
+    - Application Type: Command Line Task Tracker
+    - Tasks are stored as dictionaries inside a list
+    - Task fields:
+        - title (string)
+        - status (OPEN/DONE)
+Code Under Test:
+    - add_task(tasks,title)
+    - update_task_status logic (status change)
+    - delete task logic (removal from list)
+Testing Requirements:
+    - Write unit tests only
+    - Do not run CLI loop
+    - Do not call input()
+    - Do not depend on file system or JSON
+    - Tests should validate the state changes only
+Test Cases to cover:
+    - test_add_task
+        - task is added
+        - title is correct
+        - status defaults to OPEN
+    - test_update_task_status
+        - task status changes from OPEN to DONE
+    - test_delete_task
+        - task is removed from list
+        - list length decreases
+Project Structure:
+    - tests/test_tasks.py
+    - main.py contains the logic
+    - CLI execution is guarded by:
+        if __name__ == "__main__"
+Output:
+    - One pytest file with the three test functions
+    - Use simple asserts
+    - No mocks required
+    - Tests must run using: python -m pytest

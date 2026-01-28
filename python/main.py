@@ -1,6 +1,7 @@
-# In-memory storage for tasks
-# Each task is a dictionary with title and status
-tasks = []
+import json
+import os
+
+DATA_FILE = "data/tasks.json"
 
 def get_non_empty_input(prompt):
    # Repeatedly ask for input until the user provides a non-empty value.
@@ -25,6 +26,7 @@ def add_task(tasks,title):
         "status": "OPEN"
     }
     tasks.append(task)
+    save_tasks(tasks)
 
 def list_tasks(tasks):
     # Display all tasks in a numbered list.
@@ -53,6 +55,7 @@ def update_task_status(tasks):
         return
     
     tasks[index-1]["status"] = "DONE"
+    save_tasks(tasks)
     print("Task marked as DONE")
 
 def delete_task(tasks):
@@ -73,32 +76,54 @@ def delete_task(tasks):
         return
     
     deleted = tasks.pop(index-1)
+    save_tasks(tasks)
     print(f"Deleted task: {deleted['title']}")
 
+def load_tasks():
+    # Load tasks from a JSON file.
+    # Returns an empty list if the file does not exist or is empty.
+    if not os.path.exists(DATA_FILE):
+        return []
+    try:
+        with open(DATA_FILE,"r") as file:
+            return json.load(file)
+    except json.JSONDecodeError:
+        # File exists but is corrupted or empty
+        return []
+
+def save_tasks(tasks):
+    # Save tasks to a JSON file.
+    with open(DATA_FILE,"w") as file:
+        json.dump(tasks,file,indent = 4)
+
+# Load tasks from file when the program starts, Each task is a dictionary with title and status
+tasks = load_tasks()
+
 # Main application loop
-while True:
-    print("\n1. Add Task")
-    print("2. List Tasks")
-    print("3. Mark Task as DONE")
-    print("4. Delete Task")
-    print("5. Exit")
+if __name__ == "__main__":
+    while True:
+        print("\n1. Add Task")
+        print("2. List Tasks")
+        print("3. Mark Task as DONE")
+        print("4. Delete Task")
+        print("5. Exit")
 
-    choice = get_menu_choice()
-    if choice is None:
-        continue
+        choice = get_menu_choice()
+        if choice is None:
+            continue
 
-    if choice == "1":
-        title = get_non_empty_input('Enter the task title:')
-        add_task(tasks,title)
-        print("Task Added")
-    elif choice == "2":
-        list_tasks(tasks)
-    elif choice == "3":
-        update_task_status(tasks)
-    elif choice == "4":
-        delete_task(tasks)
-    elif choice == "5":
-        print("Exiting...")
-        break
-    else:
-        print("Invalid Choice")
+        if choice == "1":
+            title = get_non_empty_input('Enter the task title:')
+            add_task(tasks,title)
+            print("Task Added")
+        elif choice == "2":
+            list_tasks(tasks)
+        elif choice == "3":
+            update_task_status(tasks)
+        elif choice == "4":
+            delete_task(tasks)
+        elif choice == "5":
+            print("Exiting...")
+            break
+        else:
+            print("Invalid Choice")
