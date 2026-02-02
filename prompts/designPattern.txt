@@ -1,0 +1,81 @@
+Design Patterns: Repository + Service (ALL-IN-ONE PROMPT)
+
+
+Design and implement code using the Repository and Service patterns following enterprise standards.
+
+GOAL
+Apply the Repository and Service design patterns to a Python Task Tracker
+application to clearly separate business logic from data access.
+
+PROBLEM CONTEXT
+    - Application: Task Tracker (CLI-based)
+    - A task has:
+        - title (string)
+        - status (OPEN or DONE)
+
+DESIGN PATTERNS TO APPLY
+1. Repository Pattern
+    - Purpose:
+        - Abstract data storage details from the rest of the application
+    - Responsibilities:
+        - Load tasks from storage
+        - Save tasks to storage
+        - Hide JSON/file system details
+    - Must NOT:
+        - Contain business rules
+        - Perform validation
+        - Handle input/output
+
+2. Service Pattern
+    - Purpose:
+        - Encapsulate business logic and rules
+    - Responsibilities:
+        - Add a task
+        - List tasks
+        - Mark task as DONE
+        - Delete a task
+        - Validate task index and operations
+    - Must NOT:
+        - Access JSON/files directly
+        - Handle user input or printing
+
+ARCHITECTURE RULES
+    - Domain objects represent core entities
+    - Service depends on repository via dependency injection
+    - UI layer communicates only with the service
+    - Repository communicates only with storage
+    - No direct UI → Repository interaction
+
+FOLDER STRUCTURE (STRICT)
+python/
+├── main.py
+├── domain/
+│   └── task.py
+├── repository/
+│   └── task_repository.py
+├── service/
+│   └── task_service.py
+├── data/
+│   └── tasks.json
+
+CONSTRAINTS
+    - Language: Python 3.11
+    - No external libraries
+    - JSON file used for persistence
+    - Code must be readable and testable
+    - Use clear naming and single-responsibility functions/classes
+
+OUTPUT FORMAT
+    1. Explain briefly how Repository and Service patterns are applied
+    2. Show the folder structure
+    3. Provide full code for:
+        - Domain model
+        - Repository
+        - Service
+        - main.py (UI layer)
+    4. Include instructions to run the program
+
+QUALITY EXPECTATIONS
+    - Repository isolates storage concerns
+    - Service isolates business rules
+    - UI layer is thin and procedural

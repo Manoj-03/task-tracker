@@ -1,7 +1,5 @@
-import json
-import os
-
-DATA_FILE = "data/tasks.json"
+from repository.task_repository import TaskRepository
+from service.task_service import TaskService
 
 def get_non_empty_input(prompt):
    # Repeatedly ask for input until the user provides a non-empty value.
@@ -13,117 +11,53 @@ def get_non_empty_input(prompt):
 
 def get_menu_choice():
     # Get and validate the user's menu choice. Returns None if the choice is invalid.
-    choice = input("Choose an option ").strip()
+    choice = input("Choose an option: ").strip()
     if choice not in {"1","2","3","4","5"}:
         print("Invalid choice. Please select valid option ")
         return None
     return choice
 
-def add_task(tasks,title):
-    # Add a new task with default status OPEN.
-    task = {
-        "title": title,
-        "status": "OPEN"
-    }
-    tasks.append(task)
-    save_tasks(tasks)
-
-def list_tasks(tasks):
-    # Display all tasks in a numbered list.
-    if not tasks:
-        print("No Tasks Available")
-        return
-
-    for index,task in enumerate(tasks,start=1):
-        print(f"{index}.{task['title']} [{task['status']}]")
-
-def update_task_status(tasks):
-    # Mark a selected task as DONE.
-    if not tasks:
-        print("No tasks to update")
-        return
-    
-    list_tasks(tasks)
-
-    try:
-        index = int(input("Enter task number to mark as DONE: "))
-        if index < 1 or index > len(tasks):
-            print("Invalid task number")
-            return
-    except ValueError:
-        print("Please enter a valid number ")
-        return
-    
-    tasks[index-1]["status"] = "DONE"
-    save_tasks(tasks)
-    print("Task marked as DONE")
-
-def delete_task(tasks):
-    # Delete a selected task from the list.
-    if not tasks:
-        print("No tasks to delete")
-        return
-    
-    list_tasks(tasks)
-
-    try:
-        index = int(input("Enter task number to DELETE: "))
-        if index < 1 or index > len(tasks):
-            print("Invalid task number")
-            return
-    except ValueError:
-        print("Please enter a valid number")
-        return
-    
-    deleted = tasks.pop(index-1)
-    save_tasks(tasks)
-    print(f"Deleted task: {deleted['title']}")
-
-def load_tasks():
-    # Load tasks from a JSON file.
-    # Returns an empty list if the file does not exist or is empty.
-    if not os.path.exists(DATA_FILE):
-        return []
-    try:
-        with open(DATA_FILE,"r") as file:
-            return json.load(file)
-    except json.JSONDecodeError:
-        # File exists but is corrupted or empty
-        return []
-
-def save_tasks(tasks):
-    # Save tasks to a JSON file.
-    with open(DATA_FILE,"w") as file:
-        json.dump(tasks,file,indent = 4)
-
-# Load tasks from file when the program starts, Each task is a dictionary with title and status
-tasks = load_tasks()
+repo = TaskRepository()
+service = TaskService(repo)
 
 # Main application loop
-if __name__ == "__main__":
-    while True:
-        print("\n1. Add Task")
-        print("2. List Tasks")
-        print("3. Mark Task as DONE")
-        print("4. Delete Task")
-        print("5. Exit")
 
-        choice = get_menu_choice()
-        if choice is None:
-            continue
+while True:
+    print("\n1. Add Task")
+    print("2. List Tasks")
+    print("3. Mark Task as DONE")
+    print("4. Delete Task")
+    print("5. Exit")
 
+    choice = get_menu_choice()
+    if choice is None:
+        continue
+
+    try:
         if choice == "1":
-            title = get_non_empty_input('Enter the task title:')
-            add_task(tasks,title)
-            print("Task Added")
+            title = get_non_empty_input("Enter Task Titile: ")
+            service.add_task(title)
+        
         elif choice == "2":
-            list_tasks(tasks)
+            tasks = service.list_tasks()
+            if not tasks:
+                print("No Tasks Available")
+            for i, task in enumerate(tasks, start=1):
+                print(f"{i}. {task.title} [{task.status}]")
+        
         elif choice == "3":
-            update_task_status(tasks)
+            index = int(input("Enter Task Number: ")) - 1
+            service.mark_task_done(index)
+            print("Task marked as DONE")
+        
         elif choice == "4":
-            delete_task(tasks)
+            index = int(input("Enter Task Number: ")) - 1
+            deleted = service.delete_task(index)
+            print(f"Deleted Task: {deleted.title}")
+        
         elif choice == "5":
-            print("Exiting...")
+            print("Exiting....")
             break
-        else:
-            print("Invalid Choice")
+    
+    except ValueError as e:
+        print(e)
