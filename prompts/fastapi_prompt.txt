@@ -1,0 +1,102 @@
+You are a senior backend engineer
+Implement a production-ready FastAPI application backed by a database,
+following clean architecture and enterprise standards.
+
+APPLICATION CONTEXT
+    - Application: Task Tracker API
+    - Architecture: Clean / Layered
+    - Framework: FastAPI
+    - Database: SQLite (initially, replaceable later)
+    - ORM: SQLAlchemy
+
+FUNCTIONAL REQUIREMENTS
+The API must support CRUD operations for tasks:
+    - Create a task
+    - List all tasks
+    - Get a task by ID
+    - Mark a task as DONE
+    - Delete a task
+
+DOMAIN MODEL
+    Task:
+        - id (integer, primary key)
+        - title (string, required)
+        - status (string: OPEN or DONE)
+        - created_at (datetime, auto-generated)
+
+ARCHITECTURE REQUIREMENTS
+    1. API Layer (FastAPI)
+        - Defines HTTP endpoints only
+        - Uses APIRouter with prefix `/tasks`
+        - Uses Pydantic models for request and response
+        - Returns correct HTTP status codes
+        - Does NOT contain business logic or DB logic
+
+    2. Service Layer
+        - Contains all business rules
+        - Validates operations (e.g., invalid task ID)
+        - Calls repository methods
+        - Raises exceptions for error cases
+        - Does NOT know anything about FastAPI or SQLAlchemy
+
+    3. Repository Layer
+        - Handles database access only
+        - Uses SQLAlchemy ORM
+        - Performs CRUD operations on Task table
+        - Does NOT contain business logic
+        - Does NOT handle HTTP concerns
+
+    4. Database Layer
+        - SQLite database file
+        - SQLAlchemy Base and engine setup
+        - Session management using dependency injection
+
+FOLDER STRUCTURE
+    python/
+    ├── app.py
+    ├── api/
+    │   └── tasks.py
+    ├── domain/
+    │   └── task.py
+    ├── repository/
+    │   └── task_repository.py
+    ├── service/
+    │   └── task_service.py
+    ├── db/
+    │   ├── base.py
+    │   ├── session.py
+    │   └── models.py
+    └── data/
+        └── tasks.db
+
+DATABASE RULES
+    - Use SQLAlchemy ORM
+    - Use a session per request
+    - Commit changes explicitly
+    - Close sessions properly
+    - Make DB layer replaceable later (PostgreSQL-ready)
+
+API STANDARDS
+    - POST   /tasks        - 201 Created
+    - GET    /tasks        - 200 OK
+    - GET    /tasks/{id}   - 200 OK or 404 Not Found
+    - PUT    /tasks/{id}   - 200 OK
+    - DELETE /tasks/{id}   - 204 No Content
+    - Validation errors    - 422
+    - Missing resources    - 404
+
+ERROR HANDLING
+    - Use HTTPException only in API layer
+    - Use ValueError or custom exceptions in service layer
+    - Do NOT expose stack traces
+    - Error responses must be consistent
+
+OUTPUT REQUIREMENTS
+    1. Show the complete folder structure
+    2. Provide full code for each file
+    3. Explain request → service → repository → DB flow
+    4. Include instructions to:
+        - Create the database
+        - Run the FastAPI app
+        - Test using Swagger UI
+    5. Keep code readable
