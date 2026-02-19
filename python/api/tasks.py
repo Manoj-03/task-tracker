@@ -1,6 +1,12 @@
 from typing import List
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from database.session import SessionLocal
+from repository.task_repository import TaskRepository
+from service.task_service import TaskService
+from database.session import get_db
 
 router = APIRouter(prefix="/tasks",tags=["tasks"])
 
@@ -12,42 +18,43 @@ class TaskResponse(BaseModel):
     title: str
     status: str
 
-tasks_db = []
+    class Config:
+        orm_mode = True
 
+repository = TaskRepository()
+service = TaskService(repository)
+
+# CREATE
 @router.post("", response_model = TaskResponse, status_code = 201)
-def create_task(task: TaskCreate):
-    new_task = {
-        "id": len(tasks_db)+1,
-        "title": task.title,
-        "status": "OPEN"
-    }
+def create_task(task: TaskCreate, db: Session = Depends(get_db)):
+    return service.add_task(db,task.title)
 
-    tasks_db.append(new_task)
-    return new_task
-
+# READ ALL
 @router.get("", response_model = List[TaskResponse])
-def list_tasks():
-    return tasks_db
+def list_tasks(db: Session = Depends(get_db)):
+    return service.get_all_tasks(db)
 
+# READ BY ID
 @router.get("/{task_id}", response_model = TaskResponse)
-def get_task(task_id: int):
-    for task in tasks_db:
-        if task["id"] == task_id:
-            return task
-    raise HTTPException(status_code = 404, detail = "Task Not Found")
+def get_task(task_id: int, db: Session = Depends(get_db)):
+    try:
+        return service.list_task_by_id(db,task_id)
+    except ValueError as e:
+        raise HTTPException(status_code = 404, detail = str(e))
 
+# UPDATE (mark as DONE)
 @router.put("/{task_id}", response_model = TaskResponse)
-def mark_task_done(task_id: int):
-    for task in tasks_db:
-        if task["id"] == task_id:
-            task["status"] = "DONE"
-            return task
-    raise HTTPException(status_code = 404, detail = "Task Not Found")
+def mark_task_done(task_id: int, db: Session = Depends(get_db)):
+    try:
+        return service.mark_task_done(db,task_id)
+    except ValueError as e:
+        raise HTTPException(status_code = 404, detail = str(e))
 
+# DELETE
 @router.delete("/{task_id}",status_code = 204)
-def delete_task(task_id: int):
-    for i, task in enumerate(tasks_db):
-        if task["id"] == task_id:
-            tasks_db.pop(i)
-            return
-    raise HTTPException(status_code = 404, detail = "Task Not Found")
+def delete_task(task_id: int, db: Session = Depends(get_db)):
+    try:
+        service.delete_task(db,task_id)
+        return
+    except ValueError as e:
+        raise HTTPException(status_code = 404, detail = str(e))

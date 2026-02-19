@@ -1,32 +1,38 @@
 # Service Layer - business logic
 # Contains business logic for managing tasks
 
-from domain.task import Task
+from repository.task_repository import TaskRepository
 
 class TaskService:
     def __init__(self,repository):
         self.repository = repository
-        self.tasks = self.repository.load_tasks()
     
-    def add_task(self,title):
-        task = Task(title)
-        self.tasks.append(task)
-        self.repository.save_tasks(self.tasks)
+    # CREATE
+    def add_task(self,db,title):
+        return self.repository.create(db,title)
+
+    # READ
+    def get_all_tasks(self,db):
+        return self.repository.get_all(db)
     
-    def list_tasks(self):
-        return self.tasks
+    # READ BY ID
+    def list_task_by_id(self,db,task_id: int):
+        task = self.repository.get_by_id(db,task_id)
+        if not task:
+            raise ValueError("Task not found")
+        return task
     
-    def mark_task_done(self,index):
-        if index < 0 or index >= len(self.tasks):
-            raise ValueError("Invalid Task Number")
+    # UPDATE (mark as DONE)
+    def mark_task_done(self,db,task_id: int):
+        task = self.repository.get_by_id(db,task_id)
+        if not task:
+            raise ValueError("Task not found")
         
-        self.tasks[index].mark_done()
-        self.repository.save_tasks(self.tasks)
+        return self.repository.update(db,task,"DONE")
     
-    def delete_task(self,index):
-        if index < 0 or index >= len(self.tasks):
-            raise ValueError("Invalid Task Index")
-        
-        deleted = self.tasks.pop(index)
-        self.repository.save_tasks(self.tasks)
-        return deleted
+    # DELETE
+    def delete_task(self,db,task_id: int):
+        task = self.repository.get_by_id(db,task_id)
+        if not task:
+            raise ValueError("Task not found")
+        self.repository.delete(db,task)

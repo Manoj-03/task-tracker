@@ -1,4 +1,4 @@
-You are a senior backend engineer
+As a senior backend engineer
 Implement a production-ready FastAPI application backed by a database,
 following clean architecture and enterprise standards.
 
@@ -50,6 +50,29 @@ ARCHITECTURE REQUIREMENTS
         - SQLite database file
         - SQLAlchemy Base and engine setup
         - Session management using dependency injection
+
+CONFIGURATION & SECRETS
+    - All configurations & secrets must come from environment variables
+
+SECURITY REQUIREMENTS
+    - .env must be in .gitignore
+    - Never hardcode secrets
+    - SECRET_KEY must not have unsafe default in production
+    - Do not expose stack traces in production
+    - DEBUG defaults to False
+    - Use secure logging practices
+
+SONARQUBE QUALITY REQUIREMENTS
+    - Ensure code passes static analysis
+    - Avoid duplicated code
+    - Follow PEP8 standards
+    - No unused imports
+    - Proper naming conventions
+    - Functions must have single responsibility
+    - Add docstrings to classes and methods
+    - Use proper error handling
+    - Avoid hardcoded credentials
+    - Ensure repository and service layers are testable
 
 FOLDER STRUCTURE
     python/
