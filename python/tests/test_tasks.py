@@ -1,25 +1,37 @@
-from main import add_task
-from main import update_task_status
+def test_create_task(client):
+    response = client.post("/tasks", json={"title": "Test Task", "description": "This is a test task."})
+    assert response.status_code == 201
+    data = response.json()
+    assert data["title"] == "Test Task"
+    assert data["status"] == "OPEN"
 
-def test_add_task():
-    tasks = []
-    add_task(tasks,"Test Task")
+def test_list_tasks(client):
+    response = client.get("/tasks")
+    assert response.status_code == 200
+    assert isinstance(response.json(), list) # Check if the response is a list
 
-    assert len(tasks) == 1
-    assert tasks[0]["title"] == "Test Task"
-    assert tasks[0]["status"] == "OPEN"
+def test_get_task_by_id(client):
+    create = client.post("/tasks", json={"title": "Task A"})
+    task_id = create.json()["id"]
 
-def test_update_task_status():
-    tasks = [{"title": "Task 1", "status": "OPEN"}]
+    response = client.get(f"/tasks/{task_id}")
+    assert response.status_code == 200
 
-    # simulate update
-    tasks[0]["status"] = "DONE"
+def test_mark_task_done(client):
+    create = client.post("/tasks", json={"title": "Task B"})
+    task_id = create.json()["id"]
 
-    assert tasks[0]["status"] == "DONE"
+    response = client.put(f"/tasks/{task_id}")
+    assert response.status_code == 200
+    assert response.json()["status"] == "DONE"
 
-def test_delete_task():
-    tasks = [{"title": "Task 1", "status": "OPEN"}]
-    deleted = tasks.pop(0)
+def test_delete_task(client):
+    create = client.post("/tasks", json={"title": "Task C"})
+    task_id = create.json()["id"]
 
-    assert deleted["title"] == "Task 1"
-    assert len(tasks) == 0
+    response = client.delete(f"/tasks/{task_id}")
+    assert response.status_code == 204
+
+    # Verify the task is deleted
+    get_response = client.get(f"/tasks/{task_id}")
+    assert get_response.status_code == 404

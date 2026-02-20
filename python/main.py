@@ -1,5 +1,5 @@
-from repository.task_repository import TaskRepository
-from service.task_service import TaskService
+from python.repository.task_repository import TaskRepository
+from python.service.task_service import TaskService
 
 def get_non_empty_input(prompt):
    # Repeatedly ask for input until the user provides a non-empty value.
