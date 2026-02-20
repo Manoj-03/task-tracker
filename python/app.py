@@ -1,9 +1,9 @@
 from fastapi import Depends, FastAPI
 from sqlalchemy.orm import Session
-from api.tasks import router as tasks_router
-from database.base import Base
-from database.session import SessionLocal, engine
-import database.models
+from python.api.tasks import router as tasks_router
+from python.database.base import Base
+from python.database.session import SessionLocal, engine
+from python.database import models
 
 # Create FastAPI App
 app = FastAPI(title = "Task Tracker API")

@@ -1,7 +1,7 @@
 # Repository Layer - Data access only
 
 from sqlalchemy.orm import Session
-from database.models import Task
+from python.database.models import Task
 class TaskRepository:
     def create(self,db: Session, title:str): # creates a new task and saves it to the database, takes a database session and a title for the task as parameters
         task = Task(title=title)

@@ -74,6 +74,13 @@ SONARQUBE QUALITY REQUIREMENTS
     - Avoid hardcoded credentials
     - Ensure repository and service layers are testable
 
+Test:
+    - Use pytest Framework 
+    - Inlcude Integration tests, test full CRUD flow via TestClient
+    - Use in memory SQLite
+    - Test the business logic indenpently
+    - Validate error conditions and edge cases
+
 FOLDER STRUCTURE
     python/
     ├── app.py
@@ -85,12 +92,17 @@ FOLDER STRUCTURE
     │   └── task_repository.py
     ├── service/
     │   └── task_service.py
-    ├── db/
+    ├── database/
     │   ├── base.py
     │   ├── session.py
     │   └── models.py
+    ├── tests/
+    │   ├── __init__.py
+    │   ├── conftest.py
+    │   └── test_tasks.py
     └── data/
         └── tasks.db
+
 
 DATABASE RULES
     - Use SQLAlchemy ORM
@@ -119,7 +131,9 @@ OUTPUT REQUIREMENTS
     2. Provide full code for each file
     3. Explain request → service → repository → DB flow
     4. Include instructions to:
-        - Create the database
-        - Run the FastAPI app
-        - Test using Swagger UI
+            - Create database
+            - Configure environment
+            - Run FastAPI app
+            - Run tests
+            - Use Swagger UI
     5. Keep code readable

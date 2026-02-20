@@ -3,10 +3,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from database.session import SessionLocal
-from repository.task_repository import TaskRepository
-from service.task_service import TaskService
-from database.session import get_db
+from python.database.session import SessionLocal
+from python.repository.task_repository import TaskRepository
+from python.service.task_service import TaskService
+from python.database.session import get_db
 
 router = APIRouter(prefix="/tasks",tags=["tasks"])
 

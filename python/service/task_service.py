@@ -1,7 +1,7 @@
 # Service Layer - business logic
 # Contains business logic for managing tasks
 
-from repository.task_repository import TaskRepository
+from python.repository.task_repository import TaskRepository
 
 class TaskService:
     def __init__(self,repository):
