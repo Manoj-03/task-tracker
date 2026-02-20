@@ -9,4 +9,7 @@ env/
 # macOS
 .DS_Store
 
-*.db
+*.db.venv/
+.pytest_cache/
+__pycache__/
+python/data/*.db
